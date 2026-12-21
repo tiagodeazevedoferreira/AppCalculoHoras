@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const morningWork = lunchStartMin - entryMin;
-    const totalWork = 528; // 8h48min
+    const totalWork = 504; // 8h24min
     const remainingWork = totalWork - morningWork;
     const exitMin = lunchEndMin + remainingWork;
 
