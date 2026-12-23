@@ -223,7 +223,8 @@ document.addEventListener('DOMContentLoaded', () => {
       .then(registration => {
         console.log('Service Worker Registered - New Version', registration);
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          console.log('Service Worker assumiu o controle');
+          console.log('Nova versão assumiu o controle. Atualizando a aplicação...');
+          window.location.reload();
         });
       })
       .catch(err => console.error('Service Worker Error:', err));
