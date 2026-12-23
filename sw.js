@@ -1,4 +1,4 @@
-const CACHE_NAME = 'horario-saida-cache-v2';
+const CACHE_NAME = 'horario-saida-cache-v3';
 const urlsToCache = [
   '/AppCalculoHoras/',
   '/AppCalculoHoras/index.html',
@@ -27,27 +27,25 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  const isAppShell = requestUrl.origin === self.location.origin &&
+    (requestUrl.pathname === '/AppCalculoHoras/' ||
+     requestUrl.pathname === '/AppCalculoHoras/index.html' ||
+     requestUrl.pathname === '/AppCalculoHoras/script.js' ||
+     requestUrl.pathname === '/AppCalculoHoras/styles.css');
+
   event.respondWith(
-    caches.match(event.request)
-      .then(response => {
-        if (response) {
-          return response;
-        }
-        return fetch(event.request).then(networkResponse => {
-          if (!networkResponse || networkResponse.status !== 200) {
-            return networkResponse;
-          }
-          const responseToCache = networkResponse.clone();
-          caches.open(CACHE_NAME)
-            .then(cache => {
-              cache.put(event.request, responseToCache);
-            });
-          return networkResponse;
-        }).catch(() => {
-          console.log('Erro de rede ao buscar:', event.request.url);
-          return caches.match('/AppCalculoHoras/index.html'); // Fallback
-        });
-      })
+    fetch(event.request).then(networkResponse => {
+      if (networkResponse && networkResponse.status === 200) {
+        const responseToCache = networkResponse.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
+      }
+      return networkResponse;
+    }).catch(() => {
+      console.log('Sem rede; tentando carregar do cache:', event.request.url);
+      return caches.match(event.request).then(cachedResponse =>
+        cachedResponse || caches.match('/AppCalculoHoras/index.html')
+      );
+    })
   );
 });
 
